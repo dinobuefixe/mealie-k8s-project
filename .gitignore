@@ -1,0 +1,13 @@
+# Secrets and local configuration
+.env
+*.tfvars
+!*.tfvars.example
+*.pem
+*.key
+kubeconfig*
+
+# Terraform: never commit state; the lock file IS committed
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
