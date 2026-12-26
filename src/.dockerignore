@@ -32,3 +32,14 @@ venv
 /mealie/frontend/
 
 crowdin.yml
+
+# --- Project additions: secrets and local dependency folders must never reach a build ---
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/node_modules
+**/.venv
+**/.terraform
+**/*.tfstate
+**/*.tfstate.*
