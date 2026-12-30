@@ -23,7 +23,10 @@ docker build -f api/Dockerfile -t mealie-api:dev src
 docker build -f frontend/Dockerfile -t mealie-frontend:dev src
 ```
 
-TODO: Trivy version and date, reports `trivy-api.txt` and `trivy-frontend.txt`.
+Or in one step, with the Trivy reports: `bash scripts/scan-images.sh`
+
+- Trivy 0.77.0 (run as `aquasec/trivy:0.77.0`), scanned on 2026-12-27.
+- Reports: [`trivy-api.txt`](trivy-api.txt) and [`trivy-frontend.txt`](trivy-frontend.txt).
 
 ## 4. Run locally
 

@@ -25,12 +25,39 @@ RUN pnpm generate
 FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
 
 COPY --from=build /frontend/dist /usr/share/nginx/html
-COPY frontend/nginx.conf.template /etc/nginx/templates/default.conf.template
 
-# Where /api requests go when no Gateway is in front (compose). In Kubernetes the
-# Gateway routes /api to the API Service directly, so this proxy is not used there.
+# nginx configuration, inlined because the build context (src/) cannot reach frontend/.
+COPY <<'EOT' /etc/nginx/templates/default.conf.template
+server {
+    listen 8080;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    client_max_body_size 64m;
+
+    location /_nuxt/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+
+    location /api/ {
+        proxy_pass ${API_UPSTREAM};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 300s;
+    }
+
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ /index.html;
+    }
+}
+EOT
+
 ENV API_UPSTREAM=http://api:9000
 
-# Numeric UID of the nginx user in this image; the process never runs as root
 USER 101
 EXPOSE 8080
